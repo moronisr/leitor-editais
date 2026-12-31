@@ -1,0 +1,25 @@
+{
+  "name": "leitor-editais",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pergunte sobre um edital e receba a resposta com a página de onde ela saiu (RAG em TypeScript).",
+  "scripts": {
+    "ler": "tsx src/ler.ts",
+    "test": "tsx --test testes/*.test.ts",
+    "tipos": "tsc --noEmit",
+    "buscar": "tsx src/perguntar.ts",
+    "medir": "tsx src/medir.ts",
+    "tela": "tsx src/servidor.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@huggingface/transformers": "^4.4.0",
+    "unpdf": "^3.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2"
+  }
+}
