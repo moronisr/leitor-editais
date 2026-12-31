@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leitor de editais</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f4;color:#1d2420;font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 24px 80px}
+h1{font-size:30px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.sub{margin:0 0 32px;color:#56615a}
+form{display:flex;gap:12px}
+input{flex:1;min-width:0;font:inherit;padding:14px 16px;border:1px solid #c3cbc5;border-radius:8px;background:#fff;color:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #7fa893;outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:8px}
+form button{padding:14px 24px;border:0;background:#2c5b45;color:#fff;font-weight:600}
+form button:hover{background:#234a38}form button:disabled{background:#8fa598;cursor:default}
+.ideias{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.ideias button{border:1px solid #c3cbc5;background:transparent;color:#2c5b45;padding:7px 14px;font-size:15px}
+.ideias button:hover{background:#e6ebe7}
+#saida{margin-top:40px}
+.achado{background:#fff;border:1px solid #dce1dd;border-radius:10px;padding:24px;margin-bottom:16px}
+.onde{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#56615a;font-size:15px;margin-bottom:10px}
+.achado p{margin:0;font-size:18px}
+details .achado p,.resposta~.achado p{font-size:16px}
+.resposta{font-size:22px;line-height:1.5;margin:0 0 32px}
+a{color:#2c5b45}summary{cursor:pointer;color:#2c5b45;margin:24px 0 16px}
+.nota{color:#56615a;font-size:15px;margin:0 0 14px}
+@media(max-width:520px){form{flex-direction:column}main{padding-top:32px}}
+</style></head><body><main>
+<h1>Leitor de editais</h1>
+<p class="sub">Edital do Banco Central, cargo de Técnico. Pergunte do seu jeito.</p>
+<form><input id="p" aria-label="Sua pergunta" placeholder="Escreva sua pergunta" autocomplete="off" autofocus><button>Perguntar</button></form>
+<div class="ideias"></div><div id="saida" aria-live="polite"></div></main>
+<script>
+const p=document.getElementById('p'),saida=document.getElementById('saida'),bt=document.querySelector('form button');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+for(const q of ['Preciso ter faculdade?','Quanto custa para se inscrever?','Que dia vai ser a prova?','Quantas vagas são?']){
+ const b=el('button','',q);b.type='button';b.onclick=()=>{p.value=q;perguntar()};document.querySelector('.ideias').append(b)}
+const cartao=t=>{const d=el('div','achado'),o=el('div','onde');o.append(el('span','',`Página ${t.pagina}${t.item?`, item ${t.item}`:''}`));
+ const a=el('a','','Ver no edital');a.href=`/edital.pdf#page=${t.pagina}`;a.target='_blank';o.append(a);d.append(o,el('p','',t.texto));return d};
+async function perguntar(){const q=p.value.trim();if(!q)return;bt.disabled=true;bt.textContent='Procurando';
+ try{const r=await fetch('/perguntar?q='+encodeURIComponent(q));if(!r.ok)throw 0;const {ia,aviso,trechos:[a,...resto]}=await r.json();
+  const m=el('details');
+  if(ia){const usados=ia.fontes.length?ia.fontes:[];
+   saida.replaceChildren(el('p','resposta',ia.texto));
+   if(usados.length)saida.append(el('p','nota','De onde veio a resposta:'),...usados.map(cartao))}
+  else{m.append(el('summary','','Ver outros trechos parecidos'),...resto.map(cartao));
+   saida.replaceChildren(el('p','nota',aviso||'Este é o trecho do edital mais próximo da sua pergunta:'),cartao(a),m)}}
+ catch{saida.replaceChildren(el('p','nota','O programa não respondeu. Feche esta página e abra de novo pelo arquivo Abrir leitor.'))}
+ bt.disabled=false;bt.textContent='Perguntar'}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();perguntar()};
+</script></body></html>
